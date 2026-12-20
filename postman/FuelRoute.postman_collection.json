@@ -1,0 +1,163 @@
+{
+  "info": {
+    "name": "FuelRoute API",
+    "description": "Fuel route optimization API demonstrations and response validation tests.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8000",
+      "type": "string"
+    }
+  ],
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const name = pm.info.requestName;",
+          "const invalid = name === 'Invalid Request';",
+          "const crossCountry = name === 'Cross-Country Trip';",
+          "",
+          "pm.test('Returns expected HTTP status', function () {",
+          "    if (invalid) {",
+          "        pm.response.to.have.status(400);",
+          "    } else if (crossCountry) {",
+          "        pm.expect(pm.response.code).to.be.oneOf([200, 422]);",
+          "    } else {",
+          "        pm.response.to.have.status(200);",
+          "    }",
+          "});",
+          "",
+          "if (pm.response.code === 200) {",
+          "    const data = pm.response.json();",
+          "",
+          "    pm.test('Contains required trip information', function () {",
+          "        pm.expect(data).to.have.property('fuel_summary');",
+          "        pm.expect(data).to.have.property('fuel_stops');",
+          "        pm.expect(data).to.have.property('performance');",
+          "        pm.expect(data).to.have.property('map');",
+          "        pm.expect(data.map.type).to.equal('FeatureCollection');",
+          "    });",
+          "",
+          "    pm.test('Returns valid fuel stop count', function () {",
+          "        pm.expect(data.fuel_stop_count).to.equal(data.fuel_stops.length);",
+          "    });",
+          "",
+          "    if (name === 'Short Distance') {",
+          "        pm.test('No refueling required', function () {",
+          "            pm.expect(data.fuel_stop_count).to.equal(0);",
+          "        });",
+          "    }",
+          "",
+          "    if (name === 'Refueling Required' || name === 'Multiple Fuel Stops' || crossCountry) {",
+          "        pm.test('Refueling stops are present', function () {",
+          "            pm.expect(data.fuel_stop_count).to.be.above(0);",
+          "        });",
+          "    }",
+          "",
+          "    pm.test('Fuel levels remain within tank capacity', function () {",
+          "        data.fuel_stops.forEach(function(stop) {",
+          "            pm.expect(stop.arrival_fuel_gallons).to.be.within(0, 50);",
+          "            pm.expect(stop.departure_fuel_gallons).to.be.within(0, 50);",
+          "        });",
+          "    });",
+          "} else {",
+          "    pm.test('Returns a controlled error response', function () {",
+          "        pm.expect(pm.response.json()).to.have.property('error');",
+          "    });",
+          "}"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "Short Distance",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"start\": \"New York\",\n    \"finish\": \"Philadelphia\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/trips/optimize/"
+      }
+    },
+    {
+      "name": "Refueling Required",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"start\": \"New York\",\n    \"finish\": \"Chicago\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/trips/optimize/"
+      }
+    },
+    {
+      "name": "Multiple Fuel Stops",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"start\": \"Chicago\",\n    \"finish\": \"Philadelphia\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/trips/optimize/"
+      }
+    },
+    {
+      "name": "Cross-Country Trip",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"start\": \"Los Angeles\",\n    \"finish\": \"New York\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/trips/optimize/"
+      }
+    },
+    {
+      "name": "Invalid Request",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"start\": \"New York\",\n    \"finish\": \"\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/trips/optimize/"
+      }
+    }
+  ]
+}
