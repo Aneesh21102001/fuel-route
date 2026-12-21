@@ -91,7 +91,7 @@ export default function Home() {
           <>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-lg font-semibold">
-                {trip.start} → {trip.finish}
+                {trip.start} {"\u2192"} {trip.finish}
               </h2>
 
               <span className="text-sm text-slate-500">

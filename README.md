@@ -175,6 +175,21 @@ http://localhost:3000
 
 Keep both the frontend and backend servers running.
 
+### Frontend Environment Configuration
+
+The frontend uses a Next.js rewrite to proxy API requests to Django.
+
+An optional backend URL can be configured in `frontend/.env.local`:
+
+```env
+DJANGO_API_URL=http://127.0.0.1:8000
+```
+
+For non-local deployments, configure this variable with the deployed
+Django backend URL before building the frontend.
+
+If omitted, the backend URL defaults to localhost on port 8000.
+
 ## API Documentation
 
 ### Optimize a Trip
