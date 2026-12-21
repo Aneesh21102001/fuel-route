@@ -13,7 +13,7 @@ permissions:
 jobs:
   backend:
     name: Backend Tests
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     env:
       GEOAPIFY_API_KEY: test-api-key
@@ -27,7 +27,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v6
         with:
-          python-version: "3.13.2"
+          python-version: "3.13"
           cache: pip
 
       - name: Install backend dependencies
@@ -52,7 +52,7 @@ jobs:
 
   frontend:
     name: Frontend Build
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     defaults:
       run:
